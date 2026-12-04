@@ -56,6 +56,13 @@ export const tools = [
     summary:
       'Size and operate a reverse-electrodialysis stack on desalination concentrate: set the two outlet limits, dilute supply, membrane budget and retained power, and see what each design lever buys.',
   },
+  {
+    name: 'Brine Access Screener',
+    href: '/tools/brine-access-screener.html',
+    project: { label: 'BrineReach', href: '/tools/brine-access-screener.html' },
+    summary:
+      'Screen a payment for access to a shared brine line: check room, right, link and source water, see what an agreement would secure, and run a Monte Carlo on how far the upstream price can rise before more capital is owed. Three California cases are loaded.',
+  },
 ];
 
 // Watt Workshops programs. Single source for the nav flyout, the

@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Brine Access Screener</title>
+<style>
+:root{
+  --bg:#0b1218;--bg2:#101a22;--panel:#141f29;--panel2:#1a2733;--line:#233443;--text:#e6edf3;--muted:#8da0b3;--faint:#5d7084;
+  --accent:#3fb6d8;--accent2:#f2a65a;--ok:#49c27a;--bad:#ef6b73;--warn:#f0c04d;--purple:#a78bfa;
+  --grid:rgba(255,255,255,.07);--shadow:0 1px 0 rgba(255,255,255,.03) inset, 0 8px 24px rgba(0,0,0,.35);
+}
+html[data-theme="light"]{
+  --bg:#f4f7fa;--bg2:#eef2f6;--panel:#ffffff;--panel2:#f3f6f9;--line:#d8e0e8;--text:#15202b;--muted:#5a6b7c;--faint:#8a98a7;
+  --accent:#0f7fa3;--accent2:#c7681c;--ok:#1f8f52;--bad:#c93c46;--warn:#b58a12;--purple:#6d4fd1;
+  --grid:rgba(0,0,0,.07);--shadow:0 1px 2px rgba(16,24,40,.06), 0 6px 18px rgba(16,24,40,.06);
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font:14px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,Helvetica,Arial,sans-serif}
+a{color:var(--accent)}
+header{position:sticky;top:0;z-index:20;background:linear-gradient(180deg,var(--bg2),var(--bg));border-bottom:1px solid var(--line);padding:12px 28px;display:flex;align-items:center;gap:18px;flex-wrap:nowrap}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{width:48px;height:48px;font-size:18px;border-radius:12px;background:linear-gradient(135deg,var(--accent),var(--purple));display:grid;place-items:center;font-weight:800;color:#fff;letter-spacing:-.5px;flex:none}
+h1{font-size:25px;margin:0;font-weight:800;letter-spacing:-.5px;line-height:1.1}.h1b{font-weight:500;color:var(--muted)}
+.sub{color:var(--muted);font-size:13px;margin-top:4px}
+.badges{display:flex;gap:8px;flex-wrap:nowrap;margin-left:auto;align-items:center;white-space:nowrap}
+@media (max-width:1250px){header{flex-wrap:wrap}.badges{flex-wrap:wrap;white-space:normal;margin-left:0}}
+.badge{font-size:10.5px;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:3px 9px;background:var(--panel)}
+.badge b{color:var(--text);font-weight:600}
+.toggle{cursor:pointer;border:1px solid var(--line);background:var(--panel);color:var(--text);border-radius:999px;padding:5px 12px;font-size:12px}
+main{display:grid;grid-template-columns:340px 1fr;gap:22px;padding:18px 28px 48px;max-width:1600px;margin:0 auto}
+@media (max-width:1050px){main{grid-template-columns:1fr;padding:14px 14px 40px}}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px;box-shadow:var(--shadow)}
+.panel h2{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0 0 12px;font-weight:700}
+.panel h3{font-size:15px;margin:0 0 12px;font-weight:650}
+aside{align-self:start;display:flex;flex-direction:column;gap:12px}
+aside .panel{padding:14px 16px}
+aside .panel h2{margin-bottom:8px}
+@media (min-width:1051px){section.results{position:sticky;top:86px;align-self:start}}
+label.f{display:block;font-size:12px;color:var(--muted);margin:8px 0 3px}
+select,input[type=number]{width:100%;background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:6px 8px;font-size:13px;font-family:inherit}
+.presets{display:grid;grid-template-columns:1fr;gap:6px}
+.presets button{background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:8px;padding:8px 10px;font-size:12.5px;cursor:pointer;text-align:left;font-family:inherit}
+.presets button.on{border-color:var(--accent);color:var(--accent);background:rgba(63,182,216,.08)}
+.checkgrid{display:grid;grid-template-columns:1fr 1fr;gap:6px 8px}
+.checkgrid label.f{margin-top:4px;font-weight:600;color:var(--text)}
+ul.why{margin:6px 0 0;padding-left:18px;font-size:12.5px;color:var(--muted)}ul.why b{color:var(--text)}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+@media (max-width:1300px){.steps{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:620px){.steps{grid-template-columns:1fr}}
+.step{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px 20px;box-shadow:var(--shadow);position:relative;overflow:hidden}
+.step .n{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:700}
+.step .t{font-size:14px;font-weight:650;margin:2px 0 8px}
+.step .big{font-size:32px;font-weight:750;letter-spacing:-.6px;font-variant-numeric:tabular-nums;line-height:1.05}
+.step .big small{font-size:13px;color:var(--muted);font-weight:500;margin-left:4px;letter-spacing:0}
+.step .m{color:var(--muted);font-size:12.5px;margin-top:6px;font-variant-numeric:tabular-nums}
+.step .m b{color:var(--text)}
+.step.off{opacity:.55}
+.status{display:inline-block;font-size:11px;font-weight:700;border-radius:6px;padding:2px 8px;margin-top:8px;letter-spacing:.03em}
+.ok{background:rgba(73,194,122,.14);color:var(--ok)}.bad{background:rgba(239,107,115,.14);color:var(--bad)}.warn{background:rgba(240,192,77,.16);color:var(--warn)}.info{background:rgba(63,182,216,.12);color:var(--accent)}
+.step.ok-b{border-top:3px solid var(--ok)}.step.bad-b{border-top:3px solid var(--bad)}.step.warn-b{border-top:3px solid var(--warn)}.step.info-b{border-top:3px solid var(--accent)}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:18px 0 12px}
+.tabs button{background:var(--panel);border:1px solid var(--line);color:var(--muted);border-radius:999px;padding:7px 14px;font-size:13px;cursor:pointer;font-weight:600;font-family:inherit}
+.tabs button.on{color:var(--text);border-color:var(--accent);background:rgba(63,182,216,.1)}
+.tab{display:none}.tab.on{display:block}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media (max-width:1250px){.grid2{grid-template-columns:1fr}}
+svg.chart{width:100%;height:auto;display:block}
+table.t{width:100%;border-collapse:collapse;font-size:12.5px;font-variant-numeric:tabular-nums}
+table.t th{color:var(--muted);font-weight:600;text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);font-size:11.5px;letter-spacing:.03em}
+table.t td{padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+.tag{display:inline-block;font-size:11px;font-weight:700;border-radius:6px;padding:1px 7px}
+.callout{border-left:3px solid var(--accent);background:var(--panel2);padding:10px 12px;border-radius:8px;font-size:13px;margin-top:10px}
+ol.next{margin:8px 0 0;padding-left:20px}ol.next li{margin:4px 0}
+.small{font-size:12px;color:var(--muted)}
+.scroll{overflow-x:auto}
+footer{color:var(--faint);font-size:11.5px;text-align:center;padding:10px 20px 30px}
+button.pill{background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:7px 9px;font-size:13px;cursor:pointer;width:100%;margin-top:12px;font-family:inherit}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <div class="logo">BA</div>
+    <div>
+      <h1>Brine Access Screener <span class="h1b">for shared brine lines</span></h1>
+      <div class="sub">Rohan Agarwal · Blue Leaf Labs</div>
+    </div>
+  </div>
+  <div class="badges">
+    <span class="badge">Version <b>2026-12-04</b></span>
+    <span class="badge">Monte Carlo <b id="bDraws">50,000</b> scenarios · seed <b>20261204</b></span>
+    <span class="badge"><b>3</b> cases from public records</span>
+    <button class="toggle" id="themeBtn" type="button">☾ Dark</button>
+  </div>
+</header>
+
+<main>
+<aside>
+  <div class="panel">
+    <h2>1 · Case</h2>
+    <select id="caseSel" aria-label="Case"></select>
+  </div>
+  <div class="panel">
+    <h2>2 · Four checks</h2>
+    <div class="checkgrid" id="checks"></div>
+    <label class="f" for="pricing">How the right is priced</label>
+    <select id="pricing">
+      <option value="deferred">Deposit now, settled at a later upstream purchase</option>
+      <option value="unknown">Terms not in the public record</option>
+      <option value="none">No priced agreement</option>
+    </select>
+  </div>
+  <div class="panel" id="settlePanel">
+    <h2>3 · Settlement terms</h2>
+    <div class="pair">
+      <div><label class="f" for="deposit">Deposit paid now ($)</label><input type="number" id="deposit" step="1000"></div>
+      <div><label class="f" for="qty">Capacity secured (MGD)</label><input type="number" id="qty" step="0.005"></div>
+      <div><label class="f" for="price">Upstream quote ($ per MGD)</label><input type="number" id="price" step="50000"></div>
+      <div><label class="f" for="lag">Years, deposit to quote</label><input type="number" id="lag" step="0.1"></div>
+      <div><label class="f" for="years">Years to purchase</label><input type="number" id="years" step="0.5"></div>
+      <div><label class="f" for="earn">Reserve earnings (%)</label><input type="number" id="earn" step="0.05"></div>
+      <div><label class="f" for="esc">Price rise to test (%/yr)</label><input type="number" id="esc" step="0.1"></div>
+      <div><label class="f" for="fee">Reserve deduction (%/yr)</label><input type="number" id="fee" step="0.05"></div>
+    </div>
+  </div>
+  <div class="panel" id="mcPanel">
+    <h2>4 · Monte Carlo ranges</h2>
+    <label class="f">Years to purchase (earliest, latest)</label>
+    <div class="pair"><input type="number" id="yLo" step="0.5" aria-label="earliest purchase year"><input type="number" id="yHi" step="0.5" aria-label="latest purchase year"></div>
+    <label class="f">Gross reserve earnings, % (lowest, highest)</label>
+    <div class="pair"><input type="number" id="eLo" step="0.05" aria-label="lowest earnings"><input type="number" id="eHi" step="0.05" aria-label="highest earnings"></div>
+    <div class="pair" style="align-items:end">
+      <div><label class="f" for="pBand">Quote uncertainty (± %)</label><input type="number" id="pBand" step="0.1"></div>
+      <button class="pill" id="reset" type="button" style="margin-top:0">Reset this case</button>
+    </div>
+  </div>
+</aside>
+
+<section class="results">
+  <div class="steps">
+    <div class="step" id="s1"><div class="n">Step 1 · Four checks</div><div class="t">What is open today</div><div class="big" id="s1big"></div><div class="m" id="s1m"></div><span class="status" id="s1s"></span></div>
+    <div class="step" id="s2"><div class="n">Step 2 · The agreement</div><div class="t">What a payment would secure</div><div class="big" id="s2big"></div><div class="m" id="s2m"></div><span class="status" id="s2s"></span></div>
+    <div class="step" id="s3"><div class="n">Step 3 · Settlement</div><div class="t" id="s3t">Break-even price rise</div><div class="big" id="s3big"></div><div class="m" id="s3m"></div><span class="status" id="s3s"></span></div>
+    <div class="step" id="s4"><div class="n">Step 4 · Monte Carlo</div><div class="t">Break-even across sampled ranges</div><div class="big" id="s4big"></div><div class="m" id="s4m"></div><span class="status" id="s4s"></span></div>
+  </div>
+
+  <div class="tabs" id="tabs">
+    <button data-tab="out" class="on" type="button">Outcome</button>
+    <button data-tab="mc" type="button">Monte Carlo</button>
+    <button data-tab="cases" type="button">Cases</button>
+    <button data-tab="method" type="button">Method and limits</button>
+  </div>
+
+  <div class="tab on" id="tab-out">
+    <div class="grid2">
+      <div class="panel"><h3>Reading for this case</h3><ul class="why" id="whyList"></ul><div id="reading"></div><h3 style="margin-top:16px">Next steps</h3><ol class="next" id="next"></ol></div>
+      <div class="panel"><h3>Break-even price rise by year of purchase</h3><svg class="chart" id="beChart" viewBox="0 0 640 320" role="img" aria-label="Break-even price rise by year of purchase"></svg><div class="small" id="beNote"></div></div>
+    </div>
+  </div>
+
+  <div class="tab" id="tab-mc">
+    <div class="grid2">
+      <div class="panel"><h3>Distribution of break-even price rise</h3><svg class="chart" id="hist" viewBox="0 0 640 320" role="img" aria-label="Histogram of break-even price rise across sampled scenarios"></svg><div class="small" id="histNote"></div></div>
+      <div class="panel"><h3>What the simulation shows</h3><table class="t" id="mcTable"></table><div class="callout" id="mcCall"></div></div>
+    </div>
+  </div>
+
+  <div class="tab" id="tab-cases">
+    <div class="panel"><h3>Three cases on two California systems</h3><div class="scroll"><table class="t" id="caseTable"></table></div><div class="small" style="margin-top:10px">Entries reflect the cited public records as read in December 2026. "Not established" means the record does not show it; it does not mean refused. Choose a case at top left to load it.</div></div>
+  </div>
+
+  <div class="tab" id="tab-method">
+    <div class="panel">
+      <h3>Method</h3>
+      <p><b>Step 1.</b> Mark four requirements for the proposed discharge: room (reported flow against the applicable limit, with space for the added volume), right (permission to discharge it), link (a physical pipe to the line) and source (entitlement to the water to be treated).</p>
+      <p><b>Step 2.</b> Assume the proposed agreement and connection are complete. A discharge agreement can supply a right; a completed connection can supply a link. Neither supplies room or source water. What remains open after that assumption is what limits the project.</p>
+      <p><b>Step 3.</b> Where the buyer deposits a calculated price now and the final price is set when the operator later buys capacity upstream, the reserve grows at (gross earnings less the annual deduction), compounded yearly. The final price is capacity times the upstream quote, grown at a chosen rate from the quote date to the purchase. If the final price exceeds the deposit, reserve interest is credited against the difference and the buyer owes any remainder. Break-even is the price rise at which the remainder is zero. The margin is break-even less gross reserve earnings.</p>
+      <p><b>Step 4.</b> Purchase year, reserve earnings and the quote are sampled uniformly and independently within the ranges entered, with a fixed seed. The page reports the median and the 5th to 95th percentile of the break-even price rise, the share of sampled scenarios in which the tested price rise exceeds break-even, and the rank correlation of each input with the result.</p>
+      <h3 style="margin-top:16px">Limits</h3>
+      <p>This is a screening aid. It is not a forecast, not engineering confirmation of capacity, and not financial or legal advice. Shares of sampled scenarios are not probabilities. Room is marked from reported averages; peak flows and the capacity of individual pipe reaches need the operator's confirmation. The settlement step models one rule, read from the public record of one agreement (Santa Ana Watershed Project Authority, Project Agreement 24 Committee, December 3, 2024). It calculates additional capital and the principal portion of refunds. The agreement also returns interest on an overpayment, and a separate retention cap can affect surplus interest. The calculation requires gross earnings at least equal to the annual deduction. A purchase that has not occurred is not a zero shortfall: the right is held and the deposit stays in reserve. The single-scenario defaults (seven years, 3% earnings, 5% price rise) are illustrative and are not terms of the agreement.</p>
+      <p class="small">Sources for the three cases: SAWPA Project Agreement 24 minutes (August 6 and December 3, 2024) and agenda packet (August 5, 2025); Calleguas Municipal Water District Water Use and Sales reports (2025 to 2026), Ordinance 19 and board packet of June 3, 2026; Los Angeles Regional Water Board Order R4-2019-0075; Ventura County Waterworks District No. 1 advisory committee minutes, January 9, 2025; Las Posas Valley Basin Optimization Plan, June 2025.</p>
+    </div>
+  </div>
+</section>
+</main>
+<footer>Blue Leaf Labs · BrineReach study · R. Agarwal</footer>
+
+<script id="core">
+// Core calculations. Rates are fractions per year. Free of page code so they can be tested on their own.
+function reserveBalance(deposit, earn, fee, years) { return deposit * Math.pow(1 + earn - fee, years); }
+function finalPrice(qty, price, esc, years, lag) { return qty * price * Math.pow(1 + esc, years - lag); }
+function breakEven(deposit, qty, price, earn, fee, years, lag) {
+  return Math.pow(reserveBalance(deposit, earn, fee, years) / (qty * price), 1 / (years - lag)) - 1;
+}
+function refundThreshold(deposit, qty, price, years, lag) { return Math.pow(deposit / (qty * price), 1 / (years - lag)) - 1; }
+function amountDue(deposit, qty, price, earn, fee, esc, years, lag) {
+  // Positive: additional capital owed. Zero: reserve interest covers the difference. Negative: principal refund.
+  var gap = finalPrice(qty, price, esc, years, lag) - deposit;
+  if (gap <= 0) return gap;
+  return Math.max(gap - (reserveBalance(deposit, earn, fee, years) - deposit), 0);
+}
+function mulberry32(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; var t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function quantile(sorted, q) { var i = (sorted.length - 1) * q, lo = Math.floor(i), hi = Math.ceil(i); return sorted[lo] + (sorted[hi] - sorted[lo]) * (i - lo); }
+function rankOf(a) { var n = a.length, idx = new Uint32Array(n), r = new Float64Array(n), i; for (i = 0; i < n; i++) idx[i] = i; idx.sort(function (x, y) { return a[x] - a[y]; }); for (i = 0; i < n; i++) r[idx[i]] = i; return r; }
+function corr(x, y) { var n = x.length, mx = 0, my = 0, i, sxy = 0, sxx = 0, syy = 0; for (i = 0; i < n; i++) { mx += x[i]; my += y[i]; } mx /= n; my /= n; for (i = 0; i < n; i++) { var dx = x[i] - mx, dy = y[i] - my; sxy += dx * dy; sxx += dx * dx; syy += dy * dy; } return sxx > 0 && syy > 0 ? sxy / Math.sqrt(sxx * syy) : 0; }
+function monteCarlo(p, n, seed) {
+  // p: deposit, qty, price, fee, lag, yLo, yHi, eLo, eHi, pBand (fraction), esc
+  var rnd = mulberry32(seed), T = new Float64Array(n), E = new Float64Array(n), P = new Float64Array(n), G = new Float64Array(n), D = new Float64Array(n), i, exceed = 0, owe = 0;
+  for (i = 0; i < n; i++) {
+    T[i] = p.yLo + (p.yHi - p.yLo) * rnd(); E[i] = p.eLo + (p.eHi - p.eLo) * rnd(); P[i] = p.price * (1 - p.pBand + 2 * p.pBand * rnd());
+    G[i] = breakEven(p.deposit, p.qty, P[i], E[i], p.fee, T[i], p.lag);
+    D[i] = amountDue(p.deposit, p.qty, P[i], E[i], p.fee, p.esc, T[i], p.lag);
+    if (p.esc > G[i]) exceed++; if (D[i] > 0) owe++;
+  }
+  var gs = Float64Array.from(G).sort(), ds = Float64Array.from(D).sort(), rg = rankOf(G);
+  return { n: n, g: gs, p5: quantile(gs, .05), p50: quantile(gs, .5), p95: quantile(gs, .95), min: gs[0], max: gs[n - 1], exceed: exceed / n, owe: owe / n,
+           due5: quantile(ds, .05), due50: quantile(ds, .5), due95: quantile(ds, .95),
+           rhoYears: corr(rankOf(T), rg), rhoEarn: corr(rankOf(E), rg), rhoPrice: p.pBand > 0 ? corr(rankOf(P), rg) : 0 };
+}
+</script>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var N = 50000, SEED = 20261204;
+  var SETTLE = { deposit: 4485896.77, qty: 0.505, price: 8300000, lag: 0.6, fee: 0.25, years: 7, earn: 3, esc: 5, yLo: 5, yHi: 10, eLo: 2, eHi: 4.15, pBand: 0.6 };
+  var CHECKS = [["room", "Room"], ["right", "Right"], ["link", "Link"], ["source", "Source"]];
+  var QUESTION = { room: "Is reported flow below the applicable limit, with space for the added volume?", right: "Does the project hold permission to discharge this volume?", link: "Is there a physical pipe to the line?", source: "Does the project hold the water it plans to treat?" };
+  var CASES = {
+    ie: { name: "Inland Empire Brine Line · Yucaipa expansion", short: "Inland Empire · Yucaipa", pricing: "deferred",
+      checks: { room: "yes", right: "no", link: "yes", source: "yes" },
+      why: { room: "Flow 12.2 MGD against 17 MGD purchased, December 2024.", right: "The added 0.505 MGD was not held; the treatment provider declined a sale outside its agreement.", link: "Already discharging to the line.", source: "Recycled-water plant expansion under way (2024 record)." },
+      result: "A right was the open item. An agreement supplied 0.505 MGD for a $4.49 million deposit, with the final price to be set at a later upstream purchase." },
+    lv: { name: "Calleguas pipeline · Las Virgenes–Triunfo", short: "Calleguas · Las Virgenes–Triunfo", pricing: "unknown",
+      checks: { room: "yes", right: "yes", link: "no", source: "unknown" },
+      why: { room: "Metered brine averaged 3–5% of the 19.1 MGD outfall limit, 2024 to 2026.", right: "An agreement with Calleguas is reported in a neighboring district's minutes, January 2025.", link: "Extension and discharge station at 50% design, June 2026.", source: "Not examined in the records read." },
+      result: "A connection is the open item. The extension is in design for a customer reported to hold an agreement." },
+    mp: { name: "Calleguas pipeline · Moorpark desalter (proposed)", short: "Calleguas · Moorpark (proposed)", pricing: "none",
+      checks: { room: "yes", right: "unknown", link: "no", source: "no" },
+      why: { room: "Same outfall as above; capacity along the route is not verified.", right: "No application or agreement found in public records.", link: "Needs a new pipeline and discharge station.", source: "Planned pumping is 5,000 acre-feet per year above the sponsor's allocation (basin plan, 2025)." },
+      result: "Source water is the open item that disposal spending does not reach. With a pipe and an agreement in place, the allocation shortfall would remain." },
+    custom: { name: "Your project", short: "Your project", pricing: "deferred", checks: { room: "unknown", right: "no", link: "unknown", source: "unknown" }, why: { room: "", right: "", link: "", source: "" }, result: "" }
+  };
+  var current = "ie";
+  var LABEL = { yes: "Yes", no: "No", unknown: "Not established" };
+  var money = function (x) { return "$" + Math.round(Math.abs(x)).toLocaleString("en-US"); };
+  var pct = function (x, d) { return (100 * x).toFixed(d === undefined ? 1 : d) + "%"; };
+  var css = function (v) { return "var(--" + v + ")"; };
+
+  $("caseSel").innerHTML = Object.keys(CASES).map(function (k) { return '<option value="' + k + '">' + CASES[k].name + "</option>"; }).join("");
+  $("checks").innerHTML = CHECKS.map(function (c) {
+    return '<div><label class="f" for="c_' + c[0] + '" title="' + QUESTION[c[0]] + '">' + c[1] + '</label><select id="c_' + c[0] + '" title="' + QUESTION[c[0]] + '"><option value="yes">Yes</option><option value="no">No</option><option value="unknown">Not established</option></select></div>';
+  }).join("");
+
+  function loadCase(k) {
+    current = k; var c = CASES[k];
+    CHECKS.forEach(function (x) { $("c_" + x[0]).value = c.checks[x[0]]; });
+    $("pricing").value = c.pricing;
+    Object.keys(SETTLE).forEach(function (id) { $(id).value = SETTLE[id]; });
+    $("caseSel").value = k;
+    update();
+  }
+
+  function num(id) { var v = $(id).value; return v === "" ? NaN : +v; }
+  function readSettle() {
+    return { deposit: num("deposit"), qty: num("qty"), price: num("price"), lag: num("lag"), fee: num("fee") / 100, years: num("years"), earn: num("earn") / 100, esc: num("esc") / 100,
+             yLo: num("yLo"), yHi: num("yHi"), eLo: num("eLo") / 100, eHi: num("eHi") / 100, pBand: num("pBand") / 100 };
+  }
+  function validate(p) {
+    var all = Object.keys(p).every(function (k) { return isFinite(p[k]); });
+    if (!all) return "Results unavailable. Complete every field.";
+    if (!(p.deposit > 0 && p.qty > 0 && p.price > 0)) return "Results unavailable. Enter a positive deposit, capacity and unit price.";
+    if (p.lag < 0 || p.fee < 0 || p.pBand < 0 || p.pBand >= 1) return "Results unavailable. The quote date, deduction and quote uncertainty cannot be negative.";
+    if (!(p.years > p.lag) || !(p.yLo > p.lag) || !(p.yHi >= p.yLo)) return "Results unavailable. Choose purchase dates after the quote, with the latest year no earlier than the earliest.";
+    if (p.earn < p.fee || p.eLo < p.fee || p.eHi < p.eLo) return "This settlement calculation requires gross earnings at least equal to the annual deduction.";
+    if (p.esc <= -1) return "Results unavailable. Enter a price rise above -100%.";
+    return "";
+  }
+
+  function assess() {
+    var v = {}, open = [], unknown = [], names = { room: "room", right: "a right to discharge", link: "a physical connection", source: "source water" };
+    CHECKS.forEach(function (c) { v[c[0]] = $("c_" + c[0]).value; if (v[c[0]] === "no") open.push(c[0]); if (v[c[0]] === "unknown") unknown.push(c[0]); });
+    var pricing = $("pricing").value, r = { v: v, open: open, unknown: unknown, model: false, next: [] };
+    var list = function (a) { return a.map(function (k) { return names[k]; }).join(", "); };
+    r.s1big = open.length + "<small>open · " + unknown.length + " not established</small>";
+    r.s1m = open.length ? "Open: <b>" + list(open) + "</b>" : (unknown.length ? "Nothing marked open" : "All four marked met");
+    if (unknown.length) r.s1m += "<br>Not established: " + list(unknown);
+    r.s1cls = open.length ? "warn" : (unknown.length ? "info" : "ok");
+    r.s1s = open.length ? open.map(function (k) { return k.toUpperCase(); }).join(" · ") + " OPEN" : (unknown.length ? "VERIFY BEFORE RELYING" : "ALL FOUR MARKED MET");
+    if (v.source === "no") {
+      r.s2big = "Not the water"; r.s2cls = "bad"; r.s2s = "DISPOSAL SPENDING DOES NOT REACH IT";
+      r.s2m = "With an agreement and a pipe complete, <b>source water</b> would still limit the project.";
+      r.read = "A disposal agreement can supply a right and a completed connection can supply a link. Neither supplies source water. Assuming both complete, the project would still be limited by the water it may treat.";
+      r.next = ["Establish the source-water entitlement for the planned volume, or size the project to the entitlement held.", "Settle that before committing funds to the connection or the discharge right.", "Re-run the four checks once the entitlement is on record."];
+    } else if (v.room === "no") {
+      r.s2big = "Not room"; r.s2cls = "bad"; r.s2s = "CAPACITY COMES FIRST";
+      r.s2m = "A right or a pipe would not by itself allow the discharge without <b>room</b> at the limit.";
+      r.read = "Reported flow leaves no space for the added volume at the applicable limit. A discharge right or a connection does not change that.";
+      r.next = ["Ask the operator what capacity exists for the added flow along the required route, including peak limits.", "Ask what would add capacity, who decides it, and on what schedule."];
+    } else if (open.length) {
+      var hasR = v.right === "no", hasL = v.link === "no";
+      r.s2big = hasR && hasL ? "Right + link" : hasR ? "A right" : "A link"; r.s2cls = "info"; r.s2s = "WITHIN REACH OF AN AGREEMENT";
+      r.s2m = (hasR ? "An agreement can supply the specified discharge <b>right</b>. " : "") + (hasL ? "A completed connection can supply the physical <b>link</b>." : "");
+      r.read = "The open requirements are ones an agreement or a connection can satisfy." + (unknown.length ? " Requirements marked not established still need verification." : "");
+      if (hasR) r.next.push("Ask who can grant the right, for what volume and strength, and whether the price is fixed now or set later.");
+      if (hasL) r.next.push("Ask who builds and pays for the connection, and what must be signed before construction.");
+      if (unknown.length) r.next.push("Verify: " + list(unknown) + ".");
+      if (pricing === "deferred") { r.model = true; r.next.push("Use steps 3 and 4 to find the upstream price rise above which more capital would be owed, and repeat with each year's cost estimate and reserve statement."); }
+      else if (pricing === "unknown") r.next.push("Obtain the agreement's price and settlement terms. If the final price is set at a later upstream purchase, choose that option at left to model it.");
+    } else if (unknown.length) {
+      r.s2big = "Unclear"; r.s2cls = "warn"; r.s2s = "RECORD INCOMPLETE";
+      r.s2m = "Nothing is marked open, but <b>" + list(unknown) + "</b> " + (unknown.length > 1 ? "are" : "is") + " not established.";
+      r.read = "Verify the listed requirements before treating the proposed volume as established.";
+      r.next = ["Verify: " + list(unknown) + "."];
+      if (pricing === "deferred") r.model = true;
+    } else {
+      r.s2big = "Check terms"; r.s2cls = "ok"; r.s2s = "NO OPEN REQUIREMENT MARKED";
+      r.s2m = "All four requirements are marked met for the selected volume.";
+      r.read = "All four requirements are marked met for the selected volume. Check the agreement for any additional right, duration or service condition the payment secures.";
+      r.next = ["Confirm peak and reach capacity with the operator.", "Read the agreement for what the payment adds."];
+      if (pricing === "deferred") r.model = true;
+    }
+    return r;
+  }
+
+  function axis(W, H, L, R, T, B, x0, x1, y0, y1, xlab, fmtY) {
+    var X = function (t) { return L + (W - L - R) * (t - x0) / (x1 - x0); }, Y = function (v) { return T + (H - T - B) * (1 - (v - y0) / (y1 - y0)); }, s = "", g;
+    for (g = 0; g <= 4; g++) { var v = y0 + (y1 - y0) * g / 4; s += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + Y(v) + '" y2="' + Y(v) + '" stroke="' + css("line") + '"/><text x="' + (L - 8) + '" y="' + (Y(v) + 4) + '" text-anchor="end" font-size="12" fill="' + css("muted") + '">' + fmtY(v) + "</text>"; }
+    s += '<text x="' + ((L + W - R) / 2) + '" y="' + (H - 8) + '" text-anchor="middle" font-size="12.5" fill="' + css("muted") + '">' + xlab + "</text>";
+    return { X: X, Y: Y, s: s };
+  }
+
+  function drawBE(p) {
+    var W = 640, H = 320, L = 56, R = 16, T = 18, B = 46, t0 = Math.max(p.lag + 0.5, Math.min(3, p.years, p.yLo)), t1 = Math.max(15, p.years + 1, p.yHi + 1), n = 80, i, a = [], b = [], c = [], lo = Infinity, hi = -Infinity;
+    for (i = 0; i <= n; i++) { var t = t0 + (t1 - t0) * i / n, v1 = breakEven(p.deposit, p.qty, p.price, p.eLo, p.fee, t, p.lag), v2 = breakEven(p.deposit, p.qty, p.price, p.eHi, p.fee, t, p.lag), v3 = breakEven(p.deposit, p.qty, p.price, p.earn, p.fee, t, p.lag); a.push([t, v1]); b.push([t, v2]); c.push([t, v3]); lo = Math.min(lo, v1, v2, v3); hi = Math.max(hi, v1, v2, v3); }
+    lo = Math.min(lo, p.esc, 0); hi = Math.max(hi, p.esc); if (hi - lo < 0.01) hi = lo + 0.01; hi += (hi - lo) * 0.08;
+    var ax = axis(W, H, L, R, T, B, t0, t1, lo, hi, "Years from deposit to the upstream purchase", function (v) { return (100 * v).toFixed(1) + "%"; }), X = ax.X, Y = ax.Y, s = ax.s, k;
+    var path = function (q) { return q.map(function (z, j) { return (j ? "L" : "M") + X(z[0]).toFixed(1) + " " + Y(z[1]).toFixed(1); }).join(" "); };
+    for (k = Math.ceil(t0); k <= t1; k += Math.max(1, Math.round((t1 - t0) / 7))) s += '<text x="' + X(k) + '" y="' + (H - B + 18) + '" text-anchor="middle" font-size="12" fill="' + css("muted") + '">' + k + "</text>";
+    s += '<rect x="' + X(Math.max(p.yLo, t0)) + '" y="' + T + '" width="' + Math.max(0, X(Math.min(p.yHi, t1)) - X(Math.max(p.yLo, t0))) + '" height="' + (H - T - B) + '" fill="' + css("purple") + '" opacity=".07"/>';
+    s += '<path d="' + path(b) + " " + a.slice().reverse().map(function (z) { return "L" + X(z[0]).toFixed(1) + " " + Y(z[1]).toFixed(1); }).join(" ") + ' Z" fill="' + css("accent") + '" opacity=".14"/>';
+    s += '<path d="' + path(a) + '" fill="none" stroke="' + css("accent") + '" stroke-width="1.2"/><path d="' + path(b) + '" fill="none" stroke="' + css("accent") + '" stroke-width="1.2"/><path d="' + path(c) + '" fill="none" stroke="' + css("accent") + '" stroke-width="2.6"/>';
+    s += '<circle cx="' + X(p.years) + '" cy="' + Y(p.esc) + '" r="6" fill="' + css("accent2") + '" stroke="' + css("panel") + '" stroke-width="2"/><text x="' + (X(p.years) + 9) + '" y="' + (Y(p.esc) - 9) + '" font-size="12.5" fill="' + css("text") + '">price rise tested</text>';
+    $("beChart").innerHTML = s;
+    $("beNote").textContent = "Heavy line: break-even at " + pct(p.earn, 2) + " gross reserve earnings. Band: " + pct(p.eLo, 2) + " to " + pct(p.eHi, 2) + ". Shaded years: the sampled purchase window. Above the line, additional capital would be owed.";
+  }
+
+  function drawHist(p, mc) {
+    var W = 640, H = 320, L = 56, R = 16, T = 18, B = 46, bins = 44, lo = Math.min(mc.min, p.esc), hi = Math.max(mc.max, p.esc); if (hi - lo < 1e-4) hi = lo + 1e-4; var pad = (hi - lo) * 0.04; lo -= pad; hi += pad;
+    var cnt = [], i, m = 0; for (i = 0; i < bins; i++) cnt.push(0);
+    for (i = 0; i < mc.n; i++) { var k = Math.min(bins - 1, Math.max(0, Math.floor((mc.g[i] - lo) / (hi - lo) * bins))); cnt[k]++; } for (i = 0; i < bins; i++) m = Math.max(m, cnt[i]);
+    var ax = axis(W, H, L, R, T, B, lo, hi, 0, m / mc.n * 1.1, "Break-even upstream price rise (% a year)", function (v) { return (100 * v).toFixed(1) + "%"; }), X = ax.X, Y = ax.Y, s = ax.s;
+    for (i = 0; i < bins; i++) { var x = X(lo + (hi - lo) * i / bins), w = (W - L - R) / bins - 1, y = Y(cnt[i] / mc.n); s += '<rect x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + w.toFixed(1) + '" height="' + (H - B - y).toFixed(1) + '" fill="' + css("accent") + '" opacity=".75"/>'; }
+    for (i = 0; i <= 6; i++) { var v = lo + (hi - lo) * i / 6; s += '<text x="' + X(v) + '" y="' + (H - B + 18) + '" text-anchor="middle" font-size="12" fill="' + css("muted") + '">' + (100 * v).toFixed(1) + "</text>"; }
+    var mark = function (v, col, lab, dy) { var right = X(v) > W - 170; return '<line x1="' + X(v) + '" x2="' + X(v) + '" y1="' + T + '" y2="' + (H - B) + '" stroke="' + css(col) + '" stroke-width="2" stroke-dasharray="5 4"/><text x="' + (X(v) + (right ? -6 : 6)) + '" y="' + (T + dy) + '" text-anchor="' + (right ? "end" : "start") + '" font-size="12" fill="' + css("text") + '">' + lab + "</text>"; };
+    s += mark(mc.p50, "purple", "median " + pct(mc.p50, 2), 12) + mark(p.esc, "accent2", "price rise tested " + pct(p.esc), 28);
+    $("hist").innerHTML = s;
+    $("histNote").textContent = mc.n.toLocaleString("en-US") + " scenarios, seed " + SEED + ". Purchase year, reserve earnings and the quote are drawn uniformly and independently within the ranges entered. Shares of scenarios are not probabilities.";
+  }
+
+  function setStep(id, cls, big, m, status) { $(id).className = "step " + (cls === "off" ? "off" : cls + "-b"); $(id + "big").innerHTML = big; $(id + "m").innerHTML = m; var s = $(id + "s"); s.className = "status " + (cls === "off" ? "info" : cls); s.textContent = status; }
+
+  function update() {
+    var c = CASES[current], r = assess();
+    $("whyList").innerHTML = CHECKS.map(function (x) { var v = $("c_" + x[0]).value, same = v === c.checks[x[0]] && c.why[x[0]]; return "<li><b>" + x[1] + ": " + LABEL[v] + ".</b> " + (same ? c.why[x[0]] : QUESTION[x[0]]) + "</li>"; }).join("");
+    setStep("s1", r.s1cls, r.s1big, r.s1m, r.s1s);
+    setStep("s2", r.s2cls, r.s2big, r.s2m, r.s2s);
+    var asRecorded = CHECKS.every(function (x) { return $("c_" + x[0]).value === c.checks[x[0]]; });
+    var reading = "<p>" + r.read + "</p>" + (c.result && asRecorded ? '<div class="callout"><b>In the record:</b> ' + c.result + "</div>" : "");
+    $("settlePanel").style.opacity = $("mcPanel").style.opacity = r.model ? 1 : .5;
+    var p = readSettle(), err = r.model ? validate(p) : "";
+    if (!r.model || err) {
+      var why = err || ($("pricing").value === "deferred" ? "The open requirement is not one a priced agreement resolves." : "No deferred-price agreement to model for this case.");
+      $("s3t").textContent = "Break-even price rise";
+      setStep("s3", "off", "–", why, "NOT MODELED"); setStep("s4", "off", "–", "Steps 3 and 4 apply where a right is bought now and priced at a later upstream purchase.", "NOT MODELED");
+      $("beChart").innerHTML = ""; $("hist").innerHTML = ""; $("beNote").textContent = why; $("histNote").textContent = why; $("mcTable").innerHTML = ""; $("mcCall").textContent = why;
+    } else {
+      var be = breakEven(p.deposit, p.qty, p.price, p.earn, p.fee, p.years, p.lag), due = +amountDue(p.deposit, p.qty, p.price, p.earn, p.fee, p.esc, p.years, p.lag), spread = be - p.earn, cushion = p.deposit / (p.qty * p.price) - 1;
+      var spreadTxt = spread >= 0 ? (100 * spread).toFixed(1) + " points above" : (100 * -spread).toFixed(1) + " points below";
+      var dueTxt = due > 0 ? "Additional capital payment: <b>" + money(due) + "</b>" : due < 0 ? "Principal refund before interest on the overpayment: <b>" + money(due) + "</b>" : "Additional capital payment: <b>$0</b>";
+      $("s3t").textContent = "Break-even price rise, year " + p.years;
+      setStep("s3", due > 0 ? "warn" : "ok", pct(be) + "<small>a year</small>", "<b>" + spreadTxt + "</b> gross reserve earnings · deposit " + pct(Math.abs(cushion)) + (cushion >= 0 ? " above" : " below") + " the quote<br>" + dueTxt + " at " + pct(p.esc) + " a year", due > 0 ? "TESTED RISE EXCEEDS BREAK-EVEN" : "TESTED RISE WITHIN BREAK-EVEN");
+      var mc = monteCarlo(p, N, SEED);
+      setStep("s4", mc.exceed > 0.5 ? "warn" : "info", pct(mc.p50, 2) + "<small>median</small>", "5th to 95th percentile <b>" + pct(mc.p5) + " to " + pct(mc.p95) + "</b><br>Tested rise exceeds break-even in <b>" + pct(mc.exceed, 0) + "</b> of sampled scenarios", N.toLocaleString("en-US") + " SCENARIOS");
+      drawBE(p); drawHist(p, mc);
+      var later = breakEven(p.deposit, p.qty, p.price, p.earn, p.fee, p.years + 3, p.lag) - p.earn;
+      reading += '<div class="callout">At ' + pct(p.earn, 2) + " gross reserve earnings, the upstream price could rise about <b>" + (100 * spread).toFixed(1) + " percentage points a year</b> faster than earnings before additional capital would be owed at year " + p.years + ". For a purchase three years later the margin is <b>" + (100 * later).toFixed(1) + "</b> points." + (later < spread ? " The longer the purchase is deferred, the thinner the annual margin." : "") + "</div>";
+      var row = function (a, b) { return "<tr><td>" + a + "</td><td><b>" + b + "</b></td></tr>"; };
+      $("mcTable").innerHTML = "<tr><th>Result</th><th>Value</th></tr>" + row("Median break-even price rise", pct(mc.p50, 2) + " a year") + row("5th to 95th percentile", pct(mc.p5, 2) + " to " + pct(mc.p95, 2)) + row("Lowest and highest sampled", pct(mc.min, 2) + " to " + pct(mc.max, 2)) +
+        row("Scenarios in which " + pct(p.esc) + " a year exceeds break-even", pct(mc.exceed, 1)) + row("Additional capital at " + pct(p.esc) + ", 5th / 50th / 95th percentile", [mc.due5, mc.due50, mc.due95].map(function (d) { return (d < 0 ? "−" : "") + money(d); }).join(" / ")) +
+        row("Rank correlation with break-even: reserve earnings", mc.rhoEarn.toFixed(2)) + row("Rank correlation: purchase year", mc.rhoYears.toFixed(2)) + row("Rank correlation: quote", mc.rhoPrice.toFixed(2));
+      var top = Math.abs(mc.rhoEarn) >= Math.abs(mc.rhoYears) ? "reserve earnings" : "the purchase year";
+      $("mcCall").innerHTML = "Within these ranges, <b>" + top + "</b> moves the break-even most. Negative amounts are principal refunds before interest. Change the ranges at left to see how far the result depends on them.";
+    }
+    $("reading").innerHTML = reading;
+    $("next").innerHTML = r.next.map(function (t) { return "<li>" + t + "</li>"; }).join("");
+  }
+
+  var tag = function (v) { return '<span class="tag ' + (v === "yes" ? "ok" : v === "no" ? "bad" : "warn") + '">' + LABEL[v] + "</span>"; };
+  $("caseTable").innerHTML = "<tr><th>Case</th>" + CHECKS.map(function (c) { return "<th>" + c[1] + "</th>"; }).join("") + "<th>Reading</th></tr>" + ["ie", "lv", "mp"].map(function (k) { var c = CASES[k]; return "<tr><td><b>" + c.short + "</b></td>" + CHECKS.map(function (x) { return '<td style="min-width:120px">' + tag(c.checks[x[0]]) + '<div class="small" style="margin-top:4px">' + c.why[x[0]] + "</div></td>"; }).join("") + '<td style="min-width:180px">' + c.result + "</td></tr>"; }).join("");
+
+  $("caseSel").addEventListener("change", function () { loadCase($("caseSel").value); });
+  $("tabs").addEventListener("click", function (e) { var k = e.target.getAttribute("data-tab"); if (!k) return; [].forEach.call($("tabs").children, function (b) { b.className = b === e.target ? "on" : ""; }); ["out", "mc", "cases", "method"].forEach(function (t) { $("tab-" + t).className = "tab" + (t === k ? " on" : ""); }); });
+  $("themeBtn").addEventListener("click", function () { var h = document.documentElement, dark = h.getAttribute("data-theme") !== "light"; h.setAttribute("data-theme", dark ? "light" : "dark"); $("themeBtn").textContent = dark ? "☾ Dark" : "☀ Light"; });
+  $("reset").addEventListener("click", function () { loadCase(current); });
+  ["pricing"].concat(CHECKS.map(function (c) { return "c_" + c[0]; }), Object.keys(SETTLE)).forEach(function (id) { $(id).addEventListener("input", update); $(id).addEventListener("change", update); });
+  $("bDraws").textContent = N.toLocaleString("en-US");
+  loadCase("ie");
+})();
+</script>
+</body>
+</html>
