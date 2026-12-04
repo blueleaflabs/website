@@ -105,6 +105,7 @@ button.pill{background:var(--panel2);color:var(--text);border:1px solid var(--li
   <div class="panel">
     <h2>2 · Four checks</h2>
     <div class="checkgrid" id="checks"></div>
+    <div class="small" style="margin-top:6px">Room is an average-flow screen only. Peak and route capacity need separate confirmation.</div>
     <label class="f" for="pricing">How the right is priced</label>
     <select id="pricing">
       <option value="deferred">Deposit now, settled at a later upstream purchase</option>
@@ -140,7 +141,7 @@ button.pill{background:var(--panel2);color:var(--text);border:1px solid var(--li
 
 <section class="results">
   <div class="steps">
-    <div class="step" id="s1"><div class="n">Step 1 · Four checks</div><div class="t">What is open today</div><div class="big" id="s1big"></div><div class="m" id="s1m"></div><span class="status" id="s1s"></span></div>
+    <div class="step" id="s1"><div class="n">Step 1 · Four checks</div><div class="t">Requirements at the case decision date</div><div class="big" id="s1big"></div><div class="m" id="s1m"></div><span class="status" id="s1s"></span></div>
     <div class="step" id="s2"><div class="n">Step 2 · The agreement</div><div class="t">What a payment would secure</div><div class="big" id="s2big"></div><div class="m" id="s2m"></div><span class="status" id="s2s"></span></div>
     <div class="step" id="s3"><div class="n">Step 3 · Settlement</div><div class="t" id="s3t">Break-even price rise</div><div class="big" id="s3big"></div><div class="m" id="s3m"></div><span class="status" id="s3s"></span></div>
     <div class="step" id="s4"><div class="n">Step 4 · Monte Carlo</div><div class="t">Break-even across sampled ranges</div><div class="big" id="s4big"></div><div class="m" id="s4m"></div><span class="status" id="s4s"></span></div>
@@ -174,7 +175,7 @@ button.pill{background:var(--panel2);color:var(--text);border:1px solid var(--li
   <div class="tab" id="tab-method">
     <div class="panel">
       <h3>Method</h3>
-      <p><b>Step 1.</b> Mark four requirements for the proposed discharge: room (reported flow against the applicable limit, with space for the added volume), right (permission to discharge it), link (a physical pipe to the line) and source (entitlement to the water to be treated).</p>
+      <p><b>Step 1.</b> Mark four requirements for the proposed discharge: room (reported flow against the reported system limit; an average-flow screen only), right (permission to discharge it), link (a physical pipe to the line) and source (entitlement to the water to be treated).</p>
       <p><b>Step 2.</b> Assume the proposed agreement and connection are complete. A discharge agreement can supply a right; a completed connection can supply a link. Neither supplies room or source water. What remains open after that assumption is what limits the project.</p>
       <p><b>Step 3.</b> Where the buyer deposits a calculated price now and the final price is set when the operator later buys capacity upstream, the reserve grows at (gross earnings less the annual deduction), compounded yearly. The final price is capacity times the upstream quote, grown at a chosen rate from the quote date to the purchase. If the final price exceeds the deposit, reserve interest is credited against the difference and the buyer owes any remainder. Break-even is the price rise at which the remainder is zero. The margin is break-even less gross reserve earnings.</p>
       <p><b>Step 4.</b> Purchase year, reserve earnings and the quote are sampled uniformly and independently within the ranges entered, with a fixed seed. The page reports the median and the 5th to 95th percentile of the break-even price rise, the share of sampled scenarios in which the tested price rise exceeds break-even, and the rank correlation of each input with the result.</p>
@@ -225,22 +226,22 @@ function monteCarlo(p, n, seed) {
   var $ = function (id) { return document.getElementById(id); };
   var N = 50000, SEED = 20261204;
   var SETTLE = { deposit: 4485896.77, qty: 0.505, price: 8300000, lag: 0.6, fee: 0.25, years: 7, earn: 3, esc: 5, yLo: 5, yHi: 10, eLo: 2, eHi: 4.15, pBand: 0.6 };
-  var CHECKS = [["room", "Room"], ["right", "Right"], ["link", "Link"], ["source", "Source"]];
-  var QUESTION = { room: "Is reported flow below the applicable limit, with space for the added volume?", right: "Does the project hold permission to discharge this volume?", link: "Is there a physical pipe to the line?", source: "Does the project hold the water it plans to treat?" };
+  var CHECKS = [["room", "Room at system limit"], ["right", "Right"], ["link", "Link"], ["source", "Source"]];
+  var QUESTION = { room: "Is reported flow below the reported system limit? Average-flow screen only. Peak and route capacity need separate confirmation.", right: "Does the project hold permission to discharge this volume?", link: "Is there a physical pipe to the line?", source: "Does the project hold the water it plans to treat?" };
   var CASES = {
-    ie: { name: "Inland Empire Brine Line · Yucaipa expansion", short: "Inland Empire · Yucaipa", pricing: "deferred",
+    ie: { name: "Yucaipa expansion · before the December 2024 agreement", short: "Inland Empire · Yucaipa, before the December 2024 agreement", pricing: "deferred",
       checks: { room: "yes", right: "no", link: "yes", source: "yes" },
       why: { room: "Flow 12.2 MGD against 17 MGD purchased, December 2024.", right: "The added 0.505 MGD was not held; the treatment provider declined a sale outside its agreement.", link: "Already discharging to the line.", source: "Recycled-water plant expansion under way (2024 record)." },
       result: "A right was the open item. An agreement supplied 0.505 MGD for a $4.49 million deposit, with the final price to be set at a later upstream purchase." },
     lv: { name: "Calleguas pipeline · Las Virgenes–Triunfo", short: "Calleguas · Las Virgenes–Triunfo", pricing: "unknown",
-      checks: { room: "yes", right: "yes", link: "no", source: "unknown" },
-      why: { room: "Metered brine averaged 3–5% of the 19.1 MGD outfall limit, 2024 to 2026.", right: "An agreement with Calleguas is reported in a neighboring district's minutes, January 2025.", link: "Extension and discharge station at 50% design, June 2026.", source: "Not examined in the records read." },
-      result: "A connection is the open item. The extension is in design for a customer reported to hold an agreement." },
+      checks: { room: "yes", right: "unknown", link: "no", source: "unknown" },
+      why: { room: "Metered brine averaged 3–5% of the 19.1 MGD outfall limit, 2024 to 2026.", right: "District staff reported a customer agreement. The authorized discharge volume and applicable approvals were not verified.", link: "No completed connection. The engineer was preparing 50% plans in June 2026.", source: "Not examined in the records read." },
+      result: "A connection is the open item. District staff reported a customer agreement, and the engineer was preparing 50% plans for the extension in June 2026." },
     mp: { name: "Calleguas pipeline · Moorpark desalter (proposed)", short: "Calleguas · Moorpark (proposed)", pricing: "none",
       checks: { room: "yes", right: "unknown", link: "no", source: "no" },
       why: { room: "Same outfall as above; capacity along the route is not verified.", right: "No application or agreement found in public records.", link: "Needs a new pipeline and discharge station.", source: "Planned pumping is 5,000 acre-feet per year above the sponsor's allocation (basin plan, 2025)." },
       result: "Source water is the open item that disposal spending does not reach. With a pipe and an agreement in place, the allocation shortfall would remain." },
-    custom: { name: "Your project", short: "Your project", pricing: "deferred", checks: { room: "unknown", right: "no", link: "unknown", source: "unknown" }, why: { room: "", right: "", link: "", source: "" }, result: "" }
+    custom: { name: "Custom scenario · starts with Yucaipa assumptions", short: "Custom scenario", pricing: "deferred", checks: { room: "unknown", right: "no", link: "unknown", source: "unknown" }, why: { room: "", right: "", link: "", source: "" }, result: "" }
   };
   var current = "ie";
   var LABEL = { yes: "Yes", no: "No", unknown: "Not established" };
@@ -271,7 +272,8 @@ function monteCarlo(p, n, seed) {
     var all = Object.keys(p).every(function (k) { return isFinite(p[k]); });
     if (!all) return "Results unavailable. Complete every field.";
     if (!(p.deposit > 0 && p.qty > 0 && p.price > 0)) return "Results unavailable. Enter a positive deposit, capacity and unit price.";
-    if (p.lag < 0 || p.fee < 0 || p.pBand < 0 || p.pBand >= 1) return "Results unavailable. The quote date, deduction and quote uncertainty cannot be negative.";
+    if (p.pBand < 0 || p.pBand >= 1) return "Results unavailable. Quote uncertainty must be at least 0% and less than 100%.";
+    if (p.lag < 0 || p.fee < 0) return "Results unavailable. The quote date and the deduction cannot be negative.";
     if (!(p.years > p.lag) || !(p.yLo > p.lag) || !(p.yHi >= p.yLo)) return "Results unavailable. Choose purchase dates after the quote, with the latest year no earlier than the earliest.";
     if (p.earn < p.fee || p.eLo < p.fee || p.eHi < p.eLo) return "This settlement calculation requires gross earnings at least equal to the annual deduction.";
     if (p.esc <= -1) return "Results unavailable. Enter a price rise above -100%.";
@@ -292,7 +294,7 @@ function monteCarlo(p, n, seed) {
       r.s2big = "Not the water"; r.s2cls = "bad"; r.s2s = "DISPOSAL SPENDING DOES NOT REACH IT";
       r.s2m = "With an agreement and a pipe complete, <b>source water</b> would still limit the project.";
       r.read = "A disposal agreement can supply a right and a completed connection can supply a link. Neither supplies source water. Assuming both complete, the project would still be limited by the water it may treat.";
-      r.next = ["Establish the source-water entitlement for the planned volume, or size the project to the entitlement held.", "Settle that before committing funds to the connection or the discharge right.", "Re-run the four checks once the entitlement is on record."];
+      r.next = ["Establish the source-water entitlement for the planned volume, or size the project to the entitlement held.", "The modeled source-water shortfall would remain after spending on the connection and discharge right.", "Re-run the four checks once the entitlement is on record."];
     } else if (v.room === "no") {
       r.s2big = "Not room"; r.s2cls = "bad"; r.s2s = "CAPACITY COMES FIRST";
       r.s2m = "A right or a pipe would not by itself allow the discharge without <b>room</b> at the limit.";
@@ -387,11 +389,11 @@ function monteCarlo(p, n, seed) {
       var later = breakEven(p.deposit, p.qty, p.price, p.earn, p.fee, p.years + 3, p.lag) - p.earn;
       reading += '<div class="callout">At ' + pct(p.earn, 2) + " gross reserve earnings, the upstream price could rise about <b>" + (100 * spread).toFixed(1) + " percentage points a year</b> faster than earnings before additional capital would be owed at year " + p.years + ". For a purchase three years later the margin is <b>" + (100 * later).toFixed(1) + "</b> points." + (later < spread ? " The longer the purchase is deferred, the thinner the annual margin." : "") + "</div>";
       var row = function (a, b) { return "<tr><td>" + a + "</td><td><b>" + b + "</b></td></tr>"; };
+      var flat = !(mc.max > mc.min), rho = function (varies, v) { return !varies ? "Fixed input — correlation unavailable" : flat ? "No variation in break-even" : v.toFixed(2); };
       $("mcTable").innerHTML = "<tr><th>Result</th><th>Value</th></tr>" + row("Median break-even price rise", pct(mc.p50, 2) + " a year") + row("5th to 95th percentile", pct(mc.p5, 2) + " to " + pct(mc.p95, 2)) + row("Lowest and highest sampled", pct(mc.min, 2) + " to " + pct(mc.max, 2)) +
         row("Scenarios in which " + pct(p.esc) + " a year exceeds break-even", pct(mc.exceed, 1)) + row("Additional capital at " + pct(p.esc) + ", 5th / 50th / 95th percentile", [mc.due5, mc.due50, mc.due95].map(function (d) { return (d < 0 ? "−" : "") + money(d); }).join(" / ")) +
-        row("Rank correlation with break-even: reserve earnings", mc.rhoEarn.toFixed(2)) + row("Rank correlation: purchase year", mc.rhoYears.toFixed(2)) + row("Rank correlation: quote", mc.rhoPrice.toFixed(2));
-      var top = Math.abs(mc.rhoEarn) >= Math.abs(mc.rhoYears) ? "reserve earnings" : "the purchase year";
-      $("mcCall").innerHTML = "Within these ranges, <b>" + top + "</b> moves the break-even most. Negative amounts are principal refunds before interest. Change the ranges at left to see how far the result depends on them.";
+        row("Rank correlation with break-even: reserve earnings", rho(p.eHi > p.eLo, mc.rhoEarn)) + row("Rank correlation: purchase year", rho(p.yHi > p.yLo, mc.rhoYears)) + row("Rank correlation: quote", rho(p.pBand > 0, mc.rhoPrice));
+      $("mcCall").innerHTML = "The table shows how break-even varies across the entered ranges. Negative amounts are principal refunds before interest. Change the ranges at left to see how far the result depends on them.";
     }
     $("reading").innerHTML = reading;
     $("next").innerHTML = r.next.map(function (t) { return "<li>" + t + "</li>"; }).join("");
